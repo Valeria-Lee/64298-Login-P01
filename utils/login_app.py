@@ -1,6 +1,7 @@
 import tkinter as tk
 from tkinter import messagebox
 import hashlib
+from utils import saveJson, secureAES
 
 class LoginApp:
     def __init__(self, root):
@@ -17,8 +18,8 @@ class LoginApp:
         self.create_widgets()
     
     def hash_password(self, password):
-        """Hashea la contraseña usando SHA-256"""
-        return 'pass-hash'
+        hash_pass = secureAES.hash_text(password)
+        return hash_pass
     
     def create_widgets(self):
         # Frame principal
@@ -121,26 +122,33 @@ class LoginApp:
         # Información de usuarios demo
         info_frame = tk.Frame(main_frame, bg='#f0f0f0')
         info_frame.pack(pady=20)
-        
-
-        
+                
     def signin(self):
+        hashed_password = self.hash_password(self.pass_entry.get())
+        print("hashed en signin: " + str(hashed_password))
+        self.users.update({self.user_entry.get(): str(hashed_password)})
+
+        # guardar en json
+        saveJson.guardar_diccionario(self.users, "users-db.json")
+
         return print("usuario registrado")
     
     def login(self):
         """Verifica las credenciales del usuario"""
         username = self.user_entry.get().strip()
         password = self.pass_entry.get().strip()
-        
+        print(username + " " + password)
+
         if not username or not password:
             messagebox.showerror("Error", "Por favor, complete todos los campos")
             return
         
         # Verificar usuario y contraseña
-        # userJson = getUsersDB
         if username in self.users:
+            print("si esta el usuario")
             hashed_password = self.hash_password(password)
-            if self.users[username] == hashed_password:
+            print(hashed_password)
+            if self.users[username] == str(hashed_password):
                 messagebox.showinfo("Éxito", f"¡Bienvenido, {username}!")
                 self.open_dashboard(username)
             else:
@@ -199,7 +207,7 @@ def main():
     screen_height = root.winfo_screenheight()
     x = (screen_width - window_width) // 2
     y = (screen_height - window_height) // 2
-    
+    root.geometry(f'{window_width}x{window_height}+{x}+{y}')
     
     # Iniciar aplicación
     app = LoginApp(root)

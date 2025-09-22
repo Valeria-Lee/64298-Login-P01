@@ -2,6 +2,7 @@ from Crypto.Cipher import AES
 from Crypto.Random import get_random_bytes
 from Crypto.Util.Padding import pad, unpad
 import base64
+from Crypto.Hash import SHA256
 
 def encode(key, text):
     cipher = AES.new(key, AES.MODE_CBC)
@@ -16,6 +17,10 @@ def decode(key, iv, text):
     cipher = AES.new(key, AES.MODE_CBC, iv)
     pt = unpad(cipher.decrypt(text), AES.block_size)
     return pt.decode('utf-8')
+
+def hash_text(text):
+    hashed_text = SHA256.new(text.encode()).digest()
+    return hashed_text
 
 def getKey(size):
     return get_random_bytes(size)
